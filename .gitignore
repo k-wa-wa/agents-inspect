@@ -1,0 +1,10 @@
+# インターセプトした生の通信ペイロード（OAuthトークン含有）
+certs/request_*.json
+certs/request_*.txt
+
+# TLS証明書および秘密鍵ファイル（今後ローカルに出力した場合のため）
+certs/*.key
+certs/*.crt
+certs/*.csr
+certs/*.srl
+certs/*.ext

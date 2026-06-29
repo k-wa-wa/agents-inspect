@@ -1,0 +1,59 @@
+version: '3.8'
+
+services:
+  dummy-ai:
+    build:
+      context: ./dummy-ai
+    environment:
+      - PYTHONUNBUFFERED=1
+    volumes:
+      - certs-volume:/certs
+    networks:
+      agy-net:
+        aliases:
+          # AI API domains to intercept
+          - generativelanguage.googleapis.com
+          - api.openai.com
+          - api.anthropic.com
+          - antigravity-unleash.goog
+          - www.googleapis.com
+          - aiplatform.googleapis.com
+          - 00aicode.googleapis.com
+          - businessaicode.googleapis.com
+          - cloudcode-pa.googleapis.com
+          - s-aiplatform.googleapis.com
+          - daily-cloudcode-pa.googleapis.com
+
+  agy-runner:
+    build:
+      context: ./agy-runner
+    volumes:
+      - certs-volume:/certs:ro
+      # Mount the agy executable and CLI dirs
+      - /home/nixos/.local/bin/agy:/usr/local/bin/agy:ro
+      - /home/nixos/.antigravity-ide-server:/home/nixos/.antigravity-ide-server:ro
+      - /home/nixos/.antigravity-server:/home/nixos/.antigravity-server:ro
+      - /home/nixos/.gemini:/home/nixos/.gemini
+      # Mount workspace for testing
+      - /home/nixos/ghq:/home/nixos/ghq
+    environment:
+      - HOME=/home/nixos
+      # Ensure custom certs are trusted by Node.js, Python, and OpenSSL
+      - NODE_EXTRA_CA_CERTS=/certs/ca.crt
+      - SSL_CERT_FILE=/etc/ssl/certs/ca-certificates.crt
+      - REQUESTS_CA_BUNDLE=/etc/ssl/certs/ca-certificates.crt
+      # Pass host UID/GID so files created by agy belong to host user
+      - HOST_UID=1000
+      - HOST_GID=100
+    networks:
+      - agy-net
+    working_dir: /home/nixos/ghq/github.com/k-wa-wa/agents-inspect
+    tty: true
+    stdin_open: true
+
+volumes:
+  certs-volume:
+
+networks:
+  agy-net:
+
